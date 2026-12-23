@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Deck clock</title>
+  <style>
+    @font-face { font-family: 'Anurati'; src: url('assets/fonts/Anurati.otf'); }
+    @font-face { font-family: 'Quicksand'; src: url('assets/fonts/Quicksand.otf'); font-weight: 700; }   /* the file is Quicksand Bold */
+    :root { --s: 1.25; --ease: cubic-bezier(.22,.8,.24,1); }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+    body { display: grid; place-items: start center; color: #fff; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-synthesis: none; font-kerning: normal; }
+    .clock { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(6px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s));
+      border-radius: calc(16px * var(--s)); text-shadow: 0 1px 2px rgba(0,0,0,.28), 0 0 calc(14px * var(--s)) rgba(0,0,0,.16); animation: in 1.2s var(--ease) both;
+      transition: background .4s var(--ease), box-shadow .4s var(--ease); }
+    @keyframes in { from { transform: translateY(calc(10px * var(--s))); } }
+    .day { font: calc(53px * var(--s)) 'Anurati', sans-serif; text-transform: uppercase; letter-spacing: calc(13px * var(--s)); margin-right: calc(-13px * var(--s)); line-height: 1.1; display: flex; }
+    .day span { display: inline-block; animation: letter .9s var(--ease) both; animation-delay: var(--d, 0ms); }
+    @keyframes letter { from { transform: translateY(calc(12px * var(--s))); clip-path: inset(0 0 100% 0); } }
+    .date, .time { font: 700 calc(18.5px * var(--s)) 'Quicksand', sans-serif; text-transform: uppercase; letter-spacing: .06em; white-space: pre; }
+    .date { margin-top: calc(14px * var(--s)); }
+    .time { margin-top: calc(22px * var(--s)); display: flex; align-items: center; line-height: 1.25em; }
+    .time .dash, .time .ap { line-height: 1.25em; }
+    .hm, .sec { display: inline-flex; }
+    .cell { position: relative; display: inline-block; width: .64em; height: 1.25em; line-height: 1.25em; text-align: center; overflow: hidden; }
+    .cell.colon { width: .34em; }
+    .cell span { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+    .cell span.in { animation: rollIn .5s cubic-bezier(.22,.9,.3,1) both; }
+    .cell span.out { animation: rollOut .5s cubic-bezier(.22,.9,.3,1) both; }
+    @keyframes rollIn { from { transform: translateY(100%); } }
+    @keyframes rollOut { to { transform: translateY(-100%); } }
+    .date { transition: none; }
+    .bar { display: none; }
+    body.no-seconds .sec { display: none; }
+
+    /* --- style B "Line": a fine line under the date, bigger time, small seconds --- */
+    body.style-line .date { margin-top: calc(12px * var(--s)); }
+    body.style-line .bar { display: block; width: calc(240px * var(--s)); height: 1px; margin-top: calc(14px * var(--s)); background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent);
+      transform-origin: center; animation: draw 1.4s var(--ease) .3s both; }
+    @keyframes draw { from { transform: scaleX(0); } }
+    body.style-line .time { margin-top: calc(12px * var(--s)); font-size: calc(34px * var(--s)); letter-spacing: .04em; }
+    body.style-line .time .dash { display: none; }
+    body.style-line .sec { font-size: .5em; margin-left: .25em; opacity: .7; align-self: flex-end; margin-bottom: .2em; }
+
+    /* --- style C "Big time": the time is the hero, day smaller above --- */
+    body.style-big .day { font-size: calc(28px * var(--s)); letter-spacing: calc(9px * var(--s)); margin-right: calc(-9px * var(--s)); order: 1; }
+    body.style-big .time { order: 2; margin-top: calc(6px * var(--s)); font-size: calc(78px * var(--s)); letter-spacing: .02em; line-height: 1; }
+    body.style-big .time .dash { display: none; }
+    body.style-big .sec { font-size: .34em; margin-left: .3em; opacity: .75; align-self: flex-start; margin-top: .2em; }
+    body.style-big .date { order: 3; margin-top: calc(10px * var(--s)); font-size: calc(16px * var(--s)); letter-spacing: .18em; opacity: .9; }
+
+    /* --- style D "Pulse": Mond, plus a thin line under the time filling with the minute, and a slow light sweep over the day --- */
+    body.style-pulse .bar { display: block; order: 9; width: calc(170px * var(--s)); height: 2px; margin-top: calc(10px * var(--s)); border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+    body.style-pulse .bar u { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); will-change: transform; }
+    /* a slow wave of light passing over the letters, one after another */
+    body.style-pulse .day span { animation: letter .9s var(--ease) both, glint 9s ease-in-out infinite; animation-delay: var(--d, 0ms), calc(1.2s + var(--i) * 140ms); }
+    @keyframes glint { 0%, 12%, 100% { transform: none; } 6% { transform: translateY(calc(-3px * var(--s))); } }
+
+    /* hover: the clock can be grabbed and dragged anywhere (it remembers the spot) */
+    body.hover .clock { cursor: grab; background: rgba(255,255,255,.04); box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+    body.edit .clock { cursor: move; box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); background: rgba(255,255,255,.05); }
+    /* resize handle: appears on hover at the bottom-right corner */
+    .grip { position: absolute; right: calc(-6px * var(--s)); bottom: calc(-6px * var(--s)); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(20,20,24,.6); border: 1px solid rgba(255,255,255,.3); cursor: nwse-resize; opacity: 0; transform: scale(.6); pointer-events: none;
+      transition: transform .35s cubic-bezier(.22, 1.12, .36, 1), background .2s; }
+    .grip svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+    body.hover .grip, body.resizing .grip, body.edit .grip { opacity: 1; transform: none; pointer-events: auto; }
+    .grip:hover { background: rgba(255,255,255,.2); }
+    body.resizing .clock { box-shadow: 0 0 0 1px rgba(255,255,255,.4); background: rgba(255,255,255,.05); }
+    .size-tip { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); font: 600 12px 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.7);
+      opacity: 0; transition: opacity .3s var(--ease); pointer-events: none; }
+    body.resizing .size-tip { opacity: 1; }
+    /* locked: never a frame, never a handle */
+    body.locked .clock { background: none !important; box-shadow: none !important; cursor: default !important; }
+    body.locked .grip, body.locked .size-tip { display: none !important; }
+    body.dragging .clock { cursor: grabbing; background: rgba(255,255,255,.06); box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+  </style>
+</head>
+<body>
+  <div class="clock" id="clock">
+    <div id="day" class="day"></div>
+    <div id="date" class="date"></div>
+    <div class="bar" id="bar"><u></u></div>
+    <span class="grip" id="grip" title="Drag to resize · or scroll"><svg viewBox="0 0 16 16"><path d="M14 6v8H6M14 10v4h-4"/></svg></span>
+    <div class="time"><span class="dash">-&nbsp;</span><span id="hm" class="hm"></span><span id="sec" class="sec"></span><span class="ap" id="ap"></span><span class="dash">&nbsp;-</span></div>
+  </div>
+  <div class="size-tip" id="sizeTip"></div>
+  <script src="clock.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'" />
+  <title>Deck</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="card c-top">
+    <header class="top">
+      <div class="who">
+        <div class="ring"><img id="avatar" alt="" /></div>
+        <div id="userName" class="name"></div>
+      </div>
+      <div class="actions">
+        <button class="ic" id="btnPin" title="Pin mode"><svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+        <button class="ic" id="btnSettings" title="Settings"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="ic" id="btnSnap" title="Choose screen and side" aria-label="Choose screen and side"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1.6"/><path d="M8.5 3.5v9M8.5 8h5"/></svg></button>
+        <button class="ic" id="btnMore" title="More"><svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg></button>
+        <i class="act-sep" aria-hidden="true"></i>
+        <button class="ic" id="btnMin" title="Hide to tray"><svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg></button>
+        <button class="ic" id="btnClose" title="Hide (Ctrl + Alt + Space)"><svg viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg></button>
+      </div>
+    </header>
+
+    <div class="search-wrap" id="searchWrap">
+      <label class="search">
+        <span id="searchMode" class="smode"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></span>
+        <input id="q" placeholder="Search apps, files, or web…" spellcheck="false" autocomplete="off" />
+        <button id="qClear" class="qclear" title="Clear" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M5 5l6 6M11 5l-6 6"/></svg></button>
+        <kbd id="kbd">Ctrl Alt Space</kbd>
+      </label>
+      <div id="searchChips" class="schips" role="tablist"></div>
+    </div>
+    <div id="headArea" class="headarea"></div>
+    </div>
+
+    <div id="topArea" class="toparea c-band">
+    <div id="stats" class="stats hidden" data-block="stats">
+        <span class="stat" data-k="cpu"><b>CPU</b><i class="bar"><u></u></i><em>–</em></span>
+        <span class="stat" data-k="gpu"><b>GPU</b><i class="bar"><u></u></i><em>–</em></span>
+        <span class="stat" data-k="ram"><b>RAM</b><i class="bar"><u></u></i><em>–</em></span>
+      </div>
+      <section id="player" class="player hidden" data-block="player">
+        <div class="player-inner">
+          <div id="ptrack" class="ptrack"></div>
+          <div id="pdots" class="pdots"></div>
+        </div>
+      </section>
+    </div>
+    <template id="cardTpl">
+      <div class="media video">
+        <div class="mart-bg" aria-hidden="true"></div>
+        <button class="skip mtoggle" title="Switch compact / split view"><svg viewBox="0 0 16 16" shape-rendering="geometricPrecision"><path d="M10.4 3.2L5 8l5.4 4.8z"/></svg></button>
+        <div class="mart">
+          <button class="disc" title="Drag around the ring to seek">
+            <svg class="dring" viewBox="0 0 76 76"><circle cx="38" cy="38" r="36" class="ring-bg"/><circle cx="38" cy="38" r="36" class="ring-fill"/></svg>
+            <img alt="" />
+            <svg class="arm" viewBox="0 0 40 60"><circle cx="30" cy="7" r="5"/><path d="M30 7 L30 34 Q30 44 21 49 L15 52"/><rect x="9" y="48" width="9" height="6" rx="1.5" transform="rotate(-28 13 51)"/></svg>
+          </button>
+          <button class="mthumb" title="Go to where it's playing"><img class="mthumb-bg" alt="" aria-hidden="true" /><img class="mthumb-fg" alt="" /></button>
+        </div>
+        <div class="mtext">
+          <button class="msrc" title="Go to where it's playing"><span class="kind"></span><span class="msource"></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="mstatus"></span></button>
+          <div class="mtitle"></div>
+          <div class="martist"></div>
+        </div>
+        <div class="mctrl">
+          <button class="skip pshuf" title="Shuffle"><svg viewBox="0 0 16 16"><path d="M1.5 4.5h2.4c1.4 0 2.2.6 3 1.8l2.2 3.4c.8 1.2 1.6 1.8 3 1.8h2.4M12.5 2.6l2 1.9-2 1.9M12.5 9.6l2 1.9-2 1.9M1.5 11.5h2.4c1 0 1.7-.3 2.3-1M14.5 4.5h-2.4c-1 0-1.7.3-2.3 1"/></svg></button>
+          <button class="skip pprev" title="Previous"><svg viewBox="0 0 16 16"><rect x="3.2" y="3.5" width="1.6" height="9" rx=".8"/><path d="M12.2 4.1c0-.6-.66-.96-1.18-.64L6.1 6.72a.75.75 0 0 0 0 1.28l4.92 3.26c.52.32 1.18-.04 1.18-.64z"/></svg></button>
+          <button class="play pplay" title="Play / pause"><svg viewBox="0 0 16 16"></svg></button>
+          <button class="skip pnext" title="Next"><svg viewBox="0 0 16 16"><rect x="11.2" y="3.5" width="1.6" height="9" rx=".8"/><path d="M3.8 4.1c0-.6.66-.96 1.18-.64l4.92 3.26a.75.75 0 0 1 0 1.28l-4.92 3.26c-.52.32-1.18-.04-1.18-.64z"/></svg></button>
+          <button class="skip prep" title="Repeat"><svg viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8.5M11.5 2l2 2-2 2M13 9v1a2 2 0 0 1-2 2H2.5M4.5 14l-2-2 2-2"/><text class="one" x="8" y="9.6" text-anchor="middle">1</text></svg></button>
+          <button class="skip pvolbtn" title="Volume for this app"><svg viewBox="0 0 24 24" shape-rendering="geometricPrecision"><path class="spk" d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4V5z"/><path class="wav wav1" d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4"/><path class="wav wav2" d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></button>
+        </div>
+        <div class="mvol"><span class="vend vminus">−</span><input class="range pvol" type="range" min="0" max="100" step="1" /><span class="vend vplus">+</span><span class="vpct pvolpct">–</span></div>
+        <div class="mline" title="Click or drag to seek"><span class="time tnow">0:00</span><div class="ltrack"><div class="lrail"><i class="lfill"></i></div><i class="lknob"></i></div><span class="time tend">0:00</span></div>
+        <div class="mextra">
+          <button class="skip pshuf" title="Shuffle"><svg viewBox="0 0 16 16" shape-rendering="geometricPrecision"><path d="M1.5 4.5h2.4c1.4 0 2.2.6 3 1.8l2.2 3.4c.8 1.2 1.6 1.8 3 1.8h2.4M12.5 2.6l2 1.9-2 1.9M12.5 9.6l2 1.9-2 1.9M1.5 11.5h2.4c1 0 1.7-.3 2.3-1M14.5 4.5h-2.4c-1 0-1.7.3-2.3 1"/></svg></button>
+          <button class="skip pvolbtn" title="Volume for this app"><svg viewBox="0 0 24 24" shape-rendering="geometricPrecision"><path class="spk" d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4V5z"/><path class="wav wav1" d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4"/><path class="wav wav2" d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></button>
+          <button class="skip prep" title="Repeat"><svg viewBox="0 0 16 16" shape-rendering="geometricPrecision"><path d="M3 7V6a2 2 0 0 1 2-2h8.5M11.5 2l2 2-2 2M13 9v1a2 2 0 0 1-2 2H2.5M4.5 14l-2-2 2-2"/><text class="one" x="8" y="9.6" text-anchor="middle">1</text></svg></button>
+          <button class="skip pgo" title="Go to where it's playing"><svg viewBox="0 0 16 16" shape-rendering="geometricPrecision"><path d="M9 3h4v4M13 3L7.5 8.5M11.5 9.5V13h-8.5V4.5H6.5"/></svg></button>
+          <button class="skip pmore" title="More"><svg viewBox="0 0 16 16" shape-rendering="geometricPrecision"><circle class="d1" cx="3.2" cy="8" r="1.45"/><circle class="d2" cx="8" cy="8" r="1.45"/><circle class="d3" cx="12.8" cy="8" r="1.45"/></svg></button>
+        </div>
+        <div class="mtinl time"><span class="tnow">0:00</span> / <span class="tend">0:00</span></div>
+        <div class="wave" title="Click or drag to seek"></div>
+        <div class="mtimes"><span class="time tnow">0:00</span><span class="time tend">0:00</span></div>
+      </div>
+    </template>
+
+    <div class="card c-list">
+    <div class="wrap">
+      <main id="scroller" class="scroller">
+        <div id="home"><div id="colL" class="lcol"></div><div id="colR" class="lcol"></div>
+          <section id="obsSec" class="obs hidden" data-block="obs">
+            <div class="obs-top">
+              <span class="obs-logo"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="4.6" r="1.6"/><circle cx="5.1" cy="9.8" r="1.6"/><circle cx="10.9" cy="9.8" r="1.6"/></svg></span>
+              <div class="obs-title"><b>OBS Studio</b><span id="obsSub">Connecting…</span></div>
+              <span id="obsLive" class="obs-live"><i></i><em id="obsTime">00:00:00</em></span>
+            </div>
+            <div id="obsMsg" class="obs-msg hidden"></div>
+            <div id="obsBtns" class="obs-btns">
+              <button id="obsStream" class="obs-btn"><i class="rec-dot"></i><span>Go live</span></button>
+              <button id="obsRec" class="obs-btn"><i class="rec-sq"></i><span>Record</span></button>
+            </div>
+            <div id="obsScenes" class="obs-scenes"></div>
+          </section>
+          <section id="ctrlSec" class="sec ctrl hidden" data-block="ctrl">
+            <div class="qrow">
+              <button class="qt" id="qtWifi" title="Wi-Fi"><svg viewBox="0 0 16 16"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M3.9 8.5a6 6 0 0 1 8.2 0M6 10.8a3 3 0 0 1 4 0"/><circle cx="8" cy="13" r=".9"/></svg><span>Wi-Fi</span></button>
+              <button class="qt" id="qtBt" title="Bluetooth"><svg viewBox="0 0 16 16"><path d="M4.5 5l7 6-3.5 3V2l3.5 3-7 6"/></svg><span>Bluetooth</span></button>
+              <button class="qt" id="qtMute" title="Mute"><svg viewBox="0 0 16 16"><path class="spk" d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z"/><path class="wav" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4"/><path class="xx" d="M11 6l4 4M15 6l-4 4"/></svg><span>Sound</span></button>
+              <button class="qt wide" id="qtOut" title="Output device"><svg viewBox="0 0 16 16"><path d="M3 9.5V8a5 5 0 0 1 10 0v1.5"/><rect x="2" y="9" width="3" height="4.5" rx="1"/><rect x="11" y="9" width="3" height="4.5" rx="1"/></svg><span id="qtOutName">Output</span></button>
+            </div>
+            <div class="vrow"><svg viewBox="0 0 16 16"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z"/></svg><input id="masterVol" class="range" type="range" min="0" max="100" step="1" /><span id="masterPct" class="vpct">–</span></div>
+          </section>
+          <section id="favSec" class="sec" data-block="favs">
+            <div class="sec-head"><span class="hbox">Favorites</span><span class="hint hbox">Drag · Right-click</span></div>
+            <div id="favs" class="grid favs"></div>
+          </section>
+          <section class="sec" id="allSec" data-block="all">
+            <div class="sec-head"><span class="hbox">All apps</span><span id="allCount" class="count hbox"></span><span id="scanNote" class="scan hidden">updating…</span><button id="showAll" class="more-pill hidden"></button></div>
+            <div id="all"></div>
+          </section>
+        </div>
+        <div id="results" class="results hidden"></div>
+      </main>
+      <nav id="rail" class="rail"></nav>
+    </div>
+    </div>
+
+    <div id="snapPop" class="snappop" role="dialog" aria-label="Snap layouts"></div>
+    <div id="folderPop" class="fpop">
+      <div class="fpanel">
+        <input id="folderName" class="fname" spellcheck="false" maxlength="40" />
+        <div id="folderApps" class="grid fapps"></div>
+      </div>
+    </div>
+
+    <div id="settings" class="sheet" aria-hidden="true">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">Settings</div>
+          <div class="sheet-sub">Changes are saved as you make them</div>
+        </div>
+        <button class="ic" id="settingsClose" title="Done (Esc)"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <nav id="settingsTabs" class="stabs" role="tablist"></nav>
+      <div id="settingsBody" class="sheet-body"></div>
+    </div>
+
+    <div id="tip" class="tip"><i class="tip-dot"></i><span class="tip-name"></span><span class="tip-badge"></span></div>
+  </div>
+  <script src="motion.js"></script>
+  <script src="brain.js"></script>
+  <script src="renderer.js"></script>
+  <script src="features.js"></script>
+  <script src="layout.js"></script>
+</body>
+</html>

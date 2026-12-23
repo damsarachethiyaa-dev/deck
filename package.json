@@ -1,0 +1,73 @@
+{
+  "name": "deck",
+  "productName": "Deck",
+  "version": "3.1.0",
+  "description": "Deck - a calm launcher for your Windows apps",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "helper": "dotnet publish helper/DeckHelper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o helper/bin/publish",
+    "dist": "electron-builder --win nsis"
+  },
+  "author": "Chethiya",
+  "build": {
+    "appId": "local.deck.launcher",
+    "productName": "Deck",
+    "electronVersion": "41.10.7",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist",
+      "buildResources": "src/assets"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "helper/bin/publish",
+        "to": "helper",
+        "filter": [
+          "DeckHelper.exe",
+          "*.dll",
+          "*.json"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Deck",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "src/assets/icon.ico",
+      "uninstallerIcon": "src/assets/icon.ico",
+      "artifactName": "Deck-Setup.${ext}"
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/damsarachethiyaa-dev/deck.git"
+  },
+  "devDependencies": {
+    "electron": "41.10.7",
+    "electron-builder": "^26.18.0"
+  }
+}

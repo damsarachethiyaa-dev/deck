@@ -1,0 +1,9 @@
+node_modules
+helper/bin/
+helper/obj/
+dist/
+installer/
+backup/
+samples/
+src/assets/fonts/Anurati.otf
+*.log
