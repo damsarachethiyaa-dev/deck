@@ -57,4 +57,4 @@ The clock uses the free **Anurati** font, which is not included in this reposito
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The Quicksand font has its own licence, see [THIRD-PARTY.md](THIRD-PARTY.md).
